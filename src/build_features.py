@@ -1,39 +1,29 @@
 import json
+import sys
 from pathlib import Path
 
 import cmudict
 import spacy
 
-try:
-    from src.utils.nlp_makary import (
-        average_word_syllables,
-        complex_tense_ratio,
-        conditional_subjunctive_density,
-        count_modal_verbs,
-        passive_voice_density,
-        polysyllabic_word_ratio,
-    )
-    from src.utils.words_level_in_sentence import (
-        count_cefr_levels_in_doc,
-        counts_to_ratios,
-        load_cefr_word_map,
-    )
-except ImportError:
-    from utils.nlp_makary import (
-        average_word_syllables,
-        complex_tense_ratio,
-        conditional_subjunctive_density,
-        count_modal_verbs,
-        passive_voice_density,
-        polysyllabic_word_ratio,
-    )
-    from utils.words_level_in_sentence import (
-        count_cefr_levels_in_doc,
-        counts_to_ratios,
-        load_cefr_word_map,
-    )
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.text_statistics import get_text_feature_vector
+from src.utils.nlp_makary import (
+    average_word_syllables,
+    complex_tense_ratio,
+    conditional_subjunctive_density,
+    count_modal_verbs,
+    passive_voice_density,
+    polysyllabic_word_ratio,
+)
+from src.utils.words_level_in_sentence import (
+    count_cefr_levels_in_doc,
+    counts_to_ratios,
+    load_cefr_word_map,
+)
+
 DEFAULT_INPUT_PATH = PROJECT_ROOT / "data" / "raw" / "gotowa_baza.json"
 DEFAULT_CEFR_WORDS_PATH = PROJECT_ROOT / "data" / "raw" / "cefr_words.json"
 DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "cefred_sentences.json"
@@ -46,7 +36,7 @@ def extract_features_for_doc(
     min_syllables: int = 3,
     decimals: int = 4,
 ) -> dict[str, float | int]:
-    """Wyciąga komplet cech leksykalnych (CEFR) i gramatyczno-sylabowych dla jednego dokumentu spaCy."""
+    """Wyciąga komplet 21 cech (CEFR, gramatyczno-sylabowych oraz statystyk tekstu) dla jednego dokumentu spaCy."""
     features: dict[str, float | int] = counts_to_ratios(
         count_cefr_levels_in_doc(doc, cefr_map),
         decimals=decimals,
@@ -63,6 +53,11 @@ def extract_features_for_doc(
     features["polysyllabic_word_ratio"] = polysyllabic_word_ratio(
         doc, cmu_dict, min_syllables=min_syllables, decimals=decimals
     )
+
+    text_stats = get_text_feature_vector(doc)
+    for key, value in text_stats.items():
+        features[key] = round(value, decimals)
+
     return features
 
 
@@ -81,7 +76,7 @@ def build_features(
     with input_path.open("r", encoding="utf-8") as file:
         base_data: dict[str, list[str]] = json.load(file)
 
-    # Pełny model (włączony zarówno ner dla CEFR, jak i parser dla cech gramatycznych)
+    # Pełny model (włączony zarówno ner dla CEFR, jak i parser dla cech gramatycznych i text_statistics)
     nlp = spacy.load("en_core_web_sm")
 
     result: dict[str, list[dict[str, float | int]]] = {}
