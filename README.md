@@ -3,7 +3,7 @@
 # CEFR Text Difficulty Analyzer
 
 ## 📖 Project Overview
-The **CEFR Text Difficulty Analyzer** is a tool designed to automatically evaluate the reading difficulty of English texts based on the CEFR scale, ranging from A1 to C2. 
+The **CEFR Text Difficulty Analyzer** is a tool designed to automatically evaluate the reading difficulty of English texts based on the CEFR scale, ranging from A2 to C2. 
 
 Available as both an **application** and a **browser extension**, this project aims to help English language learners easily find reading materials perfectly tailored to their current proficiency level.
 
@@ -18,7 +18,7 @@ This tool is created for **English language learners** who struggle to find appr
   * Average sentence length and structure
 * **Detailed Grading System:** The tool provides:
   * An overall CEFR score for the text.
-  * A detailed percentage breakdown of the text's composition (e.g., *A1: 45%, A2: 30%, B1: 15%, B2: 10%*), giving users a granular look at what to expect before they start reading.
+  * A detailed percentage breakdown of the text's composition (e.g. A2: 30%, B1: 15%, B2: 10%*), giving users a granular look at what to expect before they start reading.
  
 # 📁 Repository Structure
 
